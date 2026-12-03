@@ -288,8 +288,15 @@ juscribe_sop_repo_toplevel() {
   git -C "$cwd" rev-parse --show-toplevel 2>/dev/null || true
 }
 
-# Echo the `git status --porcelain` lines for the dirty files in a worktree —
-# ALL of them, one per line, so callers can display or count them.
+# Echo the `git status --porcelain` lines for the dirty TRACKED files in a
+# worktree — all of them, one per line, so callers can display or count them.
+#
+# Untracked files are left out. A file git has never been told about is
+# not uncommitted work: it is a scratch file, build output, or something another
+# session has just created, and blocking on it asked the agent to commit — or
+# delete — a file nobody had decided to keep. A new file that IS meant to be
+# kept is protected once it is staged: `--untracked-files=no` hides only `??`
+# lines, and a staged addition reads `A `.
 #
 # ⚠️ There is deliberately no per-session scoping here. This used to
 # intersect the dirty set against a log of the files each session had edited, so
@@ -304,13 +311,12 @@ juscribe_sop_repo_toplevel() {
 #
 # Fails open (a git error becomes "nothing dirty"): every consumer is a guard or
 # a nudge, and one that cannot read the tree should stay quiet rather than
-# guess. -uall lists files inside untracked directories individually, and
-# core.quotepath=false keeps non-ASCII paths literal.
+# guess. core.quotepath=false keeps non-ASCII paths literal.
 #
 # Argument: $1 = repo toplevel
 juscribe_sop_dirty_lines() {
   local toplevel="$1"
-  git -C "$toplevel" -c core.quotepath=false status --porcelain -uall 2>/dev/null || true
+  git -C "$toplevel" -c core.quotepath=false status --porcelain --untracked-files=no 2>/dev/null || true
 }
 
 # Echo the checkout this SESSION is actually working in: the worktree it locked

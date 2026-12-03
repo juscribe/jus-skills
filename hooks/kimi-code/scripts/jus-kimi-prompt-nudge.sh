@@ -26,7 +26,10 @@ cwd=$(jq -r '.cwd // ""' <<<"$input" 2>/dev/null) || exit 0
 [[ -d "$cwd" ]] || exit 0
 ( cd "$cwd" 2>/dev/null && git rev-parse --git-dir >/dev/null 2>&1 ) || exit 0
 
-dirty_count=$( (cd "$cwd" && git status --porcelain 2>/dev/null) | wc -l | tr -d ' ' ) || exit 0
+# Tracked files only, as the stop guard reads it: an untracked file is
+# not an uncommitted change, and counting one asked for a commit of a file
+# nobody had decided to keep.
+dirty_count=$( (cd "$cwd" && git status --porcelain --untracked-files=no 2>/dev/null) | wc -l | tr -d ' ' ) || exit 0
 [[ "${dirty_count:-0}" -gt 0 ]] || exit 0
 
 echo "[jus] The working tree has ${dirty_count} uncommitted change(s). The Juscribe SOP commits IMMEDIATELY after code changes are complete and linters pass — if these changes are done, lint and commit them before continuing."

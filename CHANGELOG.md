@@ -22,6 +22,12 @@ Bump the version when the SOP changes, by impact on an adopting agent:
 Each release entry below should name the SOP change and, where relevant, the
 Juscribe ticket (`#N`) that introduced it.
 
+## [1.4.52] — 2026-12-03
+
+### Changed
+
+- Let the stop guard ignore files git does not track (#6152)
+
 ## [1.4.51] — 2026-11-17
 
 ### Changed

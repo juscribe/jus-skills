@@ -12,7 +12,8 @@
 #   - If the cwd isn't a git repo, exit 0 (nothing to check).
 #   - If this session locked a worktree, check THAT tree rather than the cwd's
 #     (see juscribe_sop_session_worktree).
-#   - If the working tree is clean, exit 0.
+#   - If no tracked file has changed, exit 0. Untracked files never block:
+#     see juscribe_sop_dirty_lines.
 #   - Otherwise, exit 2 with stderr naming the command that lists the dirty
 #     files, with the tree it checked already in it.
 
@@ -77,7 +78,7 @@ fi
 cat >&2 <<EOF
 [jus:hard-rules] STOP BLOCKED: uncommitted changes.
 
-git -C ${toplevel} status --porcelain
+git -C ${toplevel} status --porcelain --untracked-files=no
 
 Commit the files you changed. A file you did not change is not yours to commit:
 in a shared checkout it can be another session's work in progress. Leave it,
